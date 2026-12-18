@@ -222,8 +222,12 @@ const keys = {}; window.addEventListener('keydown', e => { keys[e.key] = 1; if (
 
 /* ---------- màn hình, bảng xếp hạng ---------- */
 const screenEl = $('screen'), card = $('card');
-function showCard(html) { card.innerHTML = html; screenEl.classList.remove('hidden'); card.scrollTop = 0; card.querySelectorAll('[data-act]').forEach(el => el.onclick = () => doAction(el.dataset.act, el)); const cb = $('optMusic'); if (cb) cb.onchange = () => setMusic(cb.checked); }
-function hideCard() { screenEl.classList.add('hidden'); }
+let autoT = null; function stopAuto(keep) { clearInterval(autoT); autoT = null; const nx = card.querySelector('[data-act=next] .autoN'); if (nx && !keep) nx.textContent = ''; }
+function armAuto() { const nx = card.querySelector('[data-act=next]'); if (!nx || opts.autoNext === false) return; const sp = document.createElement('small'); sp.className = 'autoN'; sp.style.cssText = 'opacity:.8;margin-left:6px;font-weight:600'; nx.appendChild(sp); let n = GAME.autoNextSec || 6;
+  const tick = () => { sp.textContent = `(tự qua sau ${n}s)`; if (n-- <= 0) { stopAuto(); if (!screenEl.classList.contains('hidden') && card.contains(nx)) nx.click(); } }; tick(); autoT = setInterval(tick, 1000);
+  const cancel = e => { if (nx.contains(e.target)) return; stopAuto(); }; card.addEventListener('pointerdown', cancel, { once: true }); card.addEventListener('input', cancel, { once: true }); card.addEventListener('keydown', cancel, { once: true }); }
+function showCard(html) { stopAuto(); card.innerHTML = html; screenEl.classList.remove('hidden'); card.scrollTop = 0; card.querySelectorAll('[data-act]').forEach(el => el.onclick = () => doAction(el.dataset.act, el)); const cb = $('optMusic'); if (cb) cb.onchange = () => setMusic(cb.checked); setTimeout(armAuto, 0); }
+function hideCard() { stopAuto(); screenEl.classList.add('hidden'); }
 function showLoading(a, b) { showCard(`<h2>⏳ ${a}</h2>${b ? `<p class="sub">${b}</p>` : ''}`); }
 let toastT = null; function toast(html, ms) { const el = $('toast'); el.innerHTML = html; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms || 3000); }
 function setHud(html) { $('hudL').innerHTML = html; }
@@ -283,8 +287,8 @@ function boot() { opts = loadLS(GAME.id + '_opts', { music: true }); prof = load
    XẾP HÀNG LÊN TÀU – cẩu container lên boong cho kín và cân hai mạn.
    Màn sinh bằng cách chia boong thành các khối (luôn có lời giải).
    ===================================================================== */
-const LEVELS = Array.from({ length: 14 }, (_, i) => ({ seed: 4711 + i * 6007, w: Math.min(4 + Math.floor((i + 1) / 2), 8), h: Math.min(5 + Math.floor(i / 2), 10), maxP: i < 2 ? 3 : 4, bal: i >= 2,
-  name: ['Tàu sông nhỏ', 'Ghe hàng', 'Sà lan', 'Tàu cá', 'Tàu khách', 'Tàu gạo', 'Tàu than', 'Tàu ven biển', 'Tàu Bắc Nam', 'Tàu viễn dương', 'Tàu lạnh', 'Tàu cà phê', 'Tàu container', 'Siêu tàu'][i] }));
+const LEVELS = Array.from({ length: 24 }, (_, i) => ({ seed: 4711 + i * 6007, w: Math.min(4 + Math.floor((i + 1) / 2), 8), h: Math.min(5 + Math.floor(i / 2), 10), maxP: i < 2 ? 3 : i < 16 ? 4 : 5, bal: i >= 2,
+  name: ['Tàu sông nhỏ', 'Ghe hàng', 'Sà lan', 'Tàu cá', 'Tàu khách', 'Tàu gạo', 'Tàu than', 'Tàu ven biển', 'Tàu Bắc Nam', 'Tàu viễn dương', 'Tàu lạnh', 'Tàu cà phê', 'Tàu container', 'Siêu tàu', 'Tàu dầu', 'Tàu chở ô tô', 'Tàu hàng rời', 'Tàu Hải Phòng', 'Tàu Đà Nẵng', 'Tàu Sài Gòn', 'Tàu Cái Mép', 'Tàu xuyên Thái Bình Dương', 'Tàu khổng lồ', 'Tàu huyền thoại'][i] }));
 const CCOL = ['#c0392b', '#1f6fb2', '#e67e22', '#2e8b57', '#8e44ad', '#b7950b', '#16a085', '#7f8c8d', '#a0522d', '#2c3e50'];
 let LV = 0, lv = null, cells = [], valid = new Set(), pieces = [], drag = null, S = 40, OX = 0, OY = 0, dock = {}, heel = 0, heelV = 0, won = false, sail = 0, moves = 0, parts = [], banner = null, tol = 0, totW = 0, startT = 0, hover = null;
 const prog = loadLS('xhlt_prog', { stars: {}, best: {} });
