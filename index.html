@@ -26,10 +26,10 @@
   #toast.show { opacity:1; transform:translateX(-50%) translateY(0); } #toast b { color:var(--a); }
   #screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:radial-gradient(ellipse at center, rgba(0,0,0,.08), rgba(0,0,0,.5)); z-index:5; }
   #card { width:min(600px, 100%); max-height:92vh; overflow:auto; background:linear-gradient(var(--c1), var(--c2)); border:3px solid var(--bd); border-radius:20px; padding:22px; box-shadow:inset 0 0 0 2px rgba(255,255,255,.18), 0 18px 40px rgba(0,0,0,.5); text-align:center; }
-  #card h1 { margin:0 0 4px; font-size:clamp(30px, 7vw, 46px); background:linear-gradient(#ffffff, var(--a)); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)); }
+  #card h1 { margin:0 0 2px; line-height:1.08; font-size:clamp(24px, 6.2vw, 40px); background:linear-gradient(#ffffff, var(--a)); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)); }
   #card h2 { margin:0 0 8px; font-size:26px; color:var(--a); }
   #card p { margin:6px 0; line-height:1.45; }
-  .sub { color:var(--a); font-weight:600; opacity:.95; }
+  .sub { color:var(--a); font-weight:600; opacity:.95; font-size:14.5px; max-width:46ch; margin-left:auto !important; margin-right:auto !important; }
   .btn { display:inline-block; border:none; cursor:pointer; margin:6px 4px; padding:13px 20px; border-radius:12px; font-size:17px; font-weight:800; color:#2b1a00; background:linear-gradient(#fff3c4, var(--a)); box-shadow:0 4px 0 rgba(0,0,0,.35); text-decoration:none; font-family:inherit; }
   .btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.35); }
   .btn.alt { background:linear-gradient(#dcedc8, #7cb342); box-shadow:0 4px 0 #33691e; }
@@ -39,18 +39,21 @@
   .modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
   .mode { border:2px solid rgba(255,255,255,.2); border-radius:14px; padding:10px; cursor:pointer; background:rgba(0,0,0,.18); }
   .mode.sel { border-color:var(--a); background:rgba(255,255,255,.12); } .mode b { display:block; color:var(--a); font-size:17px; } .mode span { font-size:13px; opacity:.9; }
-  .lv { display:grid; grid-template-columns:repeat(auto-fill, minmax(64px, 1fr)); gap:6px; margin:10px 0; }
-  .lv div { border-radius:12px; padding:8px 2px; background:rgba(0,0,0,.25); border:2px solid rgba(255,255,255,.15); cursor:pointer; font-weight:800; font-size:18px; }
+  .lv { display:grid; grid-template-columns:repeat(auto-fill, minmax(50px, 1fr)); gap:5px; margin:10px 0; max-height:min(30vh, 236px); overflow-y:auto; padding:3px; border-radius:14px; background:rgba(0,0,0,.14); scrollbar-width:thin; scroll-behavior:smooth; }
+  .lv div { border-radius:10px; padding:6px 2px 3px; min-height:40px; line-height:1.15; background:rgba(0,0,0,.25); border:2px solid rgba(255,255,255,.15); cursor:pointer; font-weight:800; font-size:18px; }
   .lv div small { display:block; font-size:11px; color:var(--a); letter-spacing:1px; }
   .lv div.lock { opacity:.35; cursor:default; } .lv div.cur { border-color:var(--a); }
-  .how { text-align:left; font-size:14px; background:rgba(0,0,0,.2); border-radius:12px; padding:8px 14px; margin-top:10px; } .how li { margin:3px 0; }
+  .how { text-align:left; font-size:14px; background:rgba(0,0,0,.2); border-radius:12px; padding:8px 14px 8px 30px; margin:6px 0 0; } .how li { margin:3px 0; }
+  details.howd { margin-top:10px; text-align:center; } details.howd .how { text-align:left; } details.howd > summary { cursor:pointer; list-style:none; display:inline-flex; gap:6px; align-items:center; font-weight:800; font-size:14px; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); } details.howd > summary::-webkit-details-marker { display:none; } details.howd[open] > summary { background:rgba(255,255,255,.18); }
+  .row.play { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0 2px; } .row.play .btn { margin:0; padding:13px 10px; white-space:nowrap; }
+  .row.sec { align-items:center; gap:6px; margin-top:6px; } .row.sec .btn { margin:0; padding:7px 12px; font-size:14px; } .row.sec .opt { margin:0 4px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.08); }
   .opt { font-size:14px; margin:4px 8px; display:inline-flex; gap:6px; align-items:center; }
   .lb { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0; } .lb td { padding:4px 6px; border-bottom:1px solid rgba(255,255,255,.1); text-align:left; } .lb td:last-child { text-align:right; color:var(--a); } .lb tr.me td { background:rgba(255,255,255,.14); }
   .rank input { font:inherit; font-weight:700; width:150px; padding:4px 8px; border-radius:8px; border:1px solid var(--a); background:rgba(0,0,0,.3); color:#fff; -webkit-user-select:text; user-select:text; }
   .stats { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0; } .stat { background:rgba(0,0,0,.22); border-radius:10px; padding:5px 9px; font-size:14px; }
   .err { color:#ffccbc; }
   
-  @media (max-width:560px) { .pill { font-size:13px; padding:4px 8px; } #cam { width:116px; height:87px; } .hbtn { min-width:36px; height:36px; font-size:15px; } }
+  @media (max-width:560px) { #card { padding:14px 12px; border-radius:16px; } .btn { padding:11px 14px; font-size:15.5px; } .row.play .btn { font-size:15px; padding:12px 6px; } .lv { grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); } .lv div { font-size:16px; } .stat { font-size:13px; } .pill { font-size:13px; padding:4px 8px; } #cam { width:116px; height:87px; } .hbtn { min-width:36px; height:36px; font-size:15px; } }
 </style>
 </head>
 <body>
@@ -227,7 +230,11 @@ let autoT = null; function stopAuto(keep) { clearInterval(autoT); autoT = null; 
 function armAuto() { const nx = card.querySelector('[data-act=next]'); if (!nx || opts.autoNext === false) return; const sp = document.createElement('small'); sp.className = 'autoN'; sp.style.cssText = 'opacity:.8;margin-left:6px;font-weight:600'; nx.appendChild(sp); let n = GAME.autoNextSec || 6;
   const tick = () => { sp.textContent = `(tự qua sau ${n}s)`; if (n-- <= 0) { stopAuto(); if (!screenEl.classList.contains('hidden') && card.contains(nx)) nx.click(); } }; tick(); autoT = setInterval(tick, 1000);
   const cancel = e => { if (nx.contains(e.target)) return; stopAuto(); }; card.addEventListener('pointerdown', cancel, { once: true }); card.addEventListener('input', cancel, { once: true }); card.addEventListener('keydown', cancel, { once: true }); }
-function showCard(html) { stopAuto(); if (window.FX) FX.handStop(); card.innerHTML = html; screenEl.classList.remove('hidden'); card.scrollTop = 0; card.querySelectorAll('[data-act]').forEach(el => el.onclick = () => doAction(el.dataset.act, el)); const cb = $('optMusic'); if (cb) cb.onchange = () => setMusic(cb.checked); setTimeout(armAuto, 0); }
+function tidyCard() {
+  card.querySelectorAll('ul.how').forEach(u => { if (u.closest('details')) return; const d = document.createElement('details'); d.className = 'howd'; d.open = innerWidth >= 720 && innerHeight >= 820; d.innerHTML = '<summary>❓ Cách chơi</summary>'; u.replaceWith(d); d.appendChild(u); });
+  const lv = card.querySelector('.lv'), cur = lv && lv.querySelector('.cur'); if (cur) requestAnimationFrame(() => { lv.style.scrollBehavior = 'auto'; lv.scrollTop = Math.max(0, cur.offsetTop - lv.offsetTop - lv.clientHeight / 2 + cur.offsetHeight / 2); lv.style.scrollBehavior = ''; });
+}
+function showCard(html) { stopAuto(); if (window.FX) FX.handStop(); card.innerHTML = html; screenEl.classList.remove('hidden'); card.scrollTop = 0; card.querySelectorAll('[data-act]').forEach(el => el.onclick = () => doAction(el.dataset.act, el)); const cb = $('optMusic'); if (cb) cb.onchange = () => setMusic(cb.checked); tidyCard(); setTimeout(armAuto, 0); }
 function hideCard() { stopAuto(); screenEl.classList.add('hidden'); }
 function showLoading(a, b) { showCard(`<h2>⏳ ${a}</h2>${b ? `<p class="sub">${b}</p>` : ''}`); }
 let toastT = null; function toast(html, ms) { const el = $('toast'); el.innerHTML = html; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms || 3000); }
@@ -245,8 +252,8 @@ function submitScore(s, extra) {
   setTimeout(() => { const pn = $('pname'); if (pn) pn.oninput = () => { const v = pn.value.trim().slice(0, 16); entry.n = v || GAME.player || 'Người chơi'; prof.name = v; saveLS(GAME.id + '_board', board); saveLS(GAME.id + '_prof', prof); const td = card.querySelector('tr.me td:nth-child(2)'); if (td) td.textContent = entry.n; }; }, 0);
   return { html: `<p class="rank">🏆 Bạn đứng <b>hạng ${rank + 1}</b>! Tên: <input id="pname" maxlength="16" value="${escH(entry.n)}"></p>${boardTable(board.list.slice(0, 5), entry)}`, rank };
 }
-function menuButtons() { return `<div class="row"><button class="btn" data-act="cam">📷 Chơi bằng bàn tay</button><button class="btn alt" data-act="mouse">🖱 Chuột / chạm</button></div>
-  <div class="row"><button class="btn ghost" data-act="board">🏆 Xếp hạng</button>${HOME ? `<a class="btn ghost" href="${HOME}">🏠 Trang chủ</a>` : ''}<label class="opt"><input type="checkbox" id="optMusic" ${opts.music ? 'checked' : ''}> Nhạc nền</label></div>`; }
+function menuButtons() { return `<div class="row play"><button class="btn" data-act="cam">📷 Bằng bàn tay</button><button class="btn alt" data-act="mouse">🖱 Chuột / chạm</button></div>
+  <div class="row sec"><button class="btn ghost" data-act="board">🏆 Xếp hạng</button>${HOME ? `<a class="btn ghost" href="${HOME}">🏠 Trang chủ</a>` : ''}<label class="opt"><input type="checkbox" id="optMusic" ${opts.music ? 'checked' : ''}> 🎵 Nhạc</label></div>`; }
 function showMenu() { if (window.FX) { FX.ambStop(); FX.handStop(); } app = 'menu'; $('hud').classList.add('hidden'); GAME.menu ? GAME.menu() : showCard(`<h1>${GAME.title}</h1>${menuButtons()}`); }
 function showBoard() { showCard(`<h2>🏆 Bảng xếp hạng</h2><p class="sub">${GAME.boardTitle || ''}</p>${boardTable(board.list.slice(0, 10))}<button class="btn" data-act="menu">‹ Quay lại</button>`); }
 let pendingStart = null;
