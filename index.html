@@ -350,7 +350,7 @@ function boot() { opts = loadLS(GAME.id + '_opts', { music: true }); prof = load
 
   /* ---------- tay ảo hướng dẫn (chỉ hiện lần đầu) ---------- */
   // steps: [{ from:[x,y] | ()=>[x,y], to?:[x,y] | fn, text, kind:'tap'|'drag'|'pinch' }]
-  let hEl = null, hCap = null, hRun = null;
+  let hEl = null, hCap = null, hRun = null; FX.handActive = () => !!hEl;
   FX.hand = function (steps, opt) {
     opt = opt || {}; FX.handStop(); if (!steps || !steps.length) return;
     hEl = document.createElement('div'); hEl.textContent = opt.icon || '👆'; hEl.style.cssText = 'position:fixed;left:0;top:0;font-size:46px;z-index:61;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:opacity .3s;will-change:transform';
