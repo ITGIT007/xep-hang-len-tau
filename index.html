@@ -52,13 +52,15 @@
   .rank input { font:inherit; font-weight:700; width:150px; padding:4px 8px; border-radius:8px; border:1px solid var(--a); background:rgba(0,0,0,.3); color:#fff; -webkit-user-select:text; user-select:text; }
   .stats { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:8px 0; } .stat { background:rgba(0,0,0,.22); border-radius:10px; padding:5px 9px; font-size:14px; }
   .err { color:#ffccbc; }
+  #btnHint.pulse { animation:hintp 1.1s ease-in-out infinite; border-color:#ffeb3b; }
+  @keyframes hintp { 0%,100% { box-shadow:0 0 0 0 rgba(255,235,59,.7) } 50% { box-shadow:0 0 0 8px rgba(255,235,59,0) } }
   
   @media (max-width:560px) { #card { padding:14px 12px; border-radius:16px; } .btn { padding:11px 14px; font-size:15.5px; } .row.play .btn { font-size:15px; padding:12px 6px; } .lv { grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); } .lv div { font-size:16px; } .stat { font-size:13px; } .pill { font-size:13px; padding:4px 8px; } #cam { width:116px; height:87px; } .hbtn { min-width:36px; height:36px; font-size:15px; } }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud" class="hidden"><div id="hudL"></div><div id="hudR"><button class="hbtn" id="btnRe" title="Xếp lại">↺</button><button class="hbtn" id="btnMenu" title="Menu">☰</button><button class="hbtn" id="btnMusic" title="Bật/tắt nhạc nền">🎵</button><button class="hbtn" id="btnMute" title="Âm thanh">🔊</button><button class="hbtn" id="btnFull" title="Toàn màn hình">⛶</button></div></div>
+<div id="hud" class="hidden"><div id="hudL"></div><div id="hudR"><button class="hbtn" id="btnHint" title="Gợi ý">💡</button><button class="hbtn" id="btnRe" title="Xếp lại">↺</button><button class="hbtn" id="btnMenu" title="Menu">☰</button><button class="hbtn" id="btnMusic" title="Bật/tắt nhạc nền">🎵</button><button class="hbtn" id="btnMute" title="Âm thanh">🔊</button><button class="hbtn" id="btnFull" title="Toàn màn hình">⛶</button></div></div>
 <div id="cam" class="hidden"><video id="video" playsinline muted></video><canvas id="camOverlay" width="160" height="120"></canvas><div id="camChip">…</div></div>
 <div id="toast"></div>
 <div id="screen"><div id="card"></div></div>
@@ -114,8 +116,9 @@ function mkCanvas(w, h) { const cv = document.createElement('canvas'); cv.width 
 function noiseTex(w, h, base, amt, seed, blob) { const cv = mkCanvas(w, h), g = cv.getContext('2d'), R = mulberry(seed || 7); g.fillStyle = base; g.fillRect(0, 0, w, h); const id = g.getImageData(0, 0, w, h), d = id.data; for (let i = 0; i < d.length; i += 4) { const n = (R() - 0.5) * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n; } g.putImageData(id, 0, 0); if (blob) for (let i = 0; i < blob; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${R() * 0.06})`; g.beginPath(); g.ellipse(R() * w, R() * h, 4 + R() * w * 0.12, 3 + R() * h * 0.08, R() * 3, 0, TAU); g.fill(); } return cv; }
 const HOME = location.hostname.endsWith('github.io') ? '../' : null;
 const canvas = $('game'), ctx = canvas.getContext('2d');
-function loadLS(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v != null ? Object.assign(d, v) : d; } catch (e) { return d; } }
-function saveLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+let KPROG = null;
+function loadLS(k, d) { if (/_prog$/.test(k)) KPROG = k; try { const v = JSON.parse(localStorage.getItem(k)); return v != null ? Object.assign(d, v) : d; } catch (e) { return d; } }
+function saveLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}  if (k === KPROG) kitStarsSync(); }
 let W = 0, H = 0, DPR = 1, U = 1, app = 'menu', ctlMode = 'mouse';
 
 /* ---------- âm thanh ---------- */
@@ -241,6 +244,19 @@ let toastT = null; function toast(html, ms) { const el = $('toast'); el.innerHTM
 function setHud(html) { $('hudL').innerHTML = html; }
 function hudBottom(d) { const e = $('hud'), r = e && e.getBoundingClientRect(); return r && r.height ? r.bottom + (d == null ? 6 : d) : 60 * U; }
 let hudH0 = 0; if (window.ResizeObserver) new ResizeObserver(() => { const h = $('hud').getBoundingClientRect().height; if (Math.abs(h - hudH0) > 2) { hudH0 = h; if (app === 'play' && GAME.resize) GAME.resize(); } }).observe($('hud'));
+/* ---- Sao cho trang chủ + gợi ý 💡 dùng chung ---- */
+let KLV = 0;
+function kitStarsSync() { try { if (!KPROG) return; const p = JSON.parse(localStorage.getItem(KPROG) || '{}'), st = p.stars || {}; let got = 0; for (const k in st) got += Math.min(3, +st[k] || 0);
+  const n = (card && card.querySelectorAll('.lv [data-act=lv]').length) || KLV || (typeof LEVELS !== 'undefined' && LEVELS.length) || 0; if (n) KLV = n;
+  const slug = location.pathname.split('/').filter(Boolean)[0] || 'game', old = JSON.parse(localStorage.getItem('kstars_' + slug) || '{}');
+  localStorage.setItem('kstars_' + slug, JSON.stringify({ got, max: KLV || old.max || 0 })); } catch (e) { } }
+let missN = 0, idleT = 0;
+function kitMiss() { missN++; idleT = Math.max(idleT, 20); $('btnHint').classList.add('pulse'); if (missN >= 2) { missN = 0; setTimeout(() => showHint(true), 700); } }
+function kitGood() { missN = 0; idleT = 0; $('btnHint').classList.remove('pulse'); }
+function showHint(auto) { if (app !== 'play') return; kitSfx.click(); $('btnHint').classList.remove('pulse'); idleT = 0;
+  let h = GAME.hint ? GAME.hint() : GAME.tutorial ? GAME.tutorial() : null; if (typeof h === 'string') return toast('💡 ' + h, 5000);
+  if (h && h.length && window.FX) { FX.hand(h, { loops: 2, icon: ctlMode === 'camera' ? '☝️' : '👆' }); if (auto) toast('💡 Gợi ý nhỏ cho bé nè!', 2200); }
+  else toast('💡 Bé thử quan sát kỹ lại từng chi tiết nhé!', 3000); }
 let opts = { music: true }, prof = { name: '' }, board = { list: [] };
 function boardTable(list, me) { return list.length ? `<table class="lb">${list.map((e, i) => `<tr class="${e === me ? 'me' : ''}"><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${escH(e.n)}${e.x ? ` <small style="opacity:.7">${escH(e.x)}</small>` : ''}</td><td>${GAME.fmt ? GAME.fmt(e.s) : e.s}</td></tr>`).join('')}</table>` : '<p class="sub">Chưa có ai</p>'; }
 // ghi điểm vào bảng; trả về html phần xếp hạng (ô nhập tên)
@@ -254,7 +270,7 @@ function submitScore(s, extra) {
 }
 function menuButtons() { return `<div class="row play"><button class="btn" data-act="cam">📷 Bằng bàn tay</button><button class="btn alt" data-act="mouse">🖱 Chuột / chạm</button></div>
   <div class="row sec"><button class="btn ghost" data-act="board">🏆 Xếp hạng</button>${HOME ? `<a class="btn ghost" href="${HOME}">🏠 Trang chủ</a>` : ''}<label class="opt"><input type="checkbox" id="optMusic" ${opts.music ? 'checked' : ''}> 🎵 Nhạc</label></div>`; }
-function showMenu() { if (window.FX) { FX.ambStop(); FX.handStop(); } app = 'menu'; $('hud').classList.add('hidden'); GAME.menu ? GAME.menu() : showCard(`<h1>${GAME.title}</h1>${menuButtons()}`); }
+function showMenu() { if (window.FX) { FX.ambStop(); FX.handStop(); } app = 'menu'; $('hud').classList.add('hidden'); GAME.menu ? GAME.menu() : showCard(`<h1>${GAME.title}</h1>${menuButtons()}`); kitStarsSync(); }
 function showBoard() { showCard(`<h2>🏆 Bảng xếp hạng</h2><p class="sub">${GAME.boardTitle || ''}</p>${boardTable(board.list.slice(0, 10))}<button class="btn" data-act="menu">‹ Quay lại</button>`); }
 let pendingStart = null;
 function doAction(act, el) {
@@ -287,7 +303,15 @@ function frame(now) {
   if (dt > 0) GAME.update && GAME.update(dt, now / 1000);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); GAME.draw(ctx, now / 1000); drawHandCursor(ctx);
 }
-function boot() { opts = loadLS(GAME.id + '_opts', { music: true }); prof = loadLS(GAME.id + '_prof', { name: '' }); board = loadLS(GAME.id + '_board', { list: [] }); setMusic(opts.music, true); window.addEventListener('resize', resize); resize(); showMenu(); requestAnimationFrame(frame); document.addEventListener('pointerdown', () => { if (audio()) startMusic(); }, { once: true }); }
+$('btnHint').onclick = () => showHint(false);
+setInterval(() => { if (app === 'play') { idleT++; if (idleT === 45) $('btnHint').classList.add('pulse'); } }, 1000);
+document.addEventListener('pointerdown', () => { if (idleT < 45) idleT = Math.min(idleT, 20); }, true);
+function kitWrap() { try { const w = (o, k, f) => { const g = o[k]; if (typeof g === 'function' && !g._kw) { o[k] = function () { f(); return g.apply(this, arguments); }; o[k]._kw = 1; } };
+  w(kitSfx, 'fail', kitMiss); if (typeof sfx !== 'undefined' && sfx) for (const k of Object.keys(sfx)) if (/^(bad|wrong|wrongNote|fail|err|buzz|miss|oops)$/i.test(k)) w(sfx, k, kitMiss);
+  if (window.FX) w(FX, 'progress', kitGood);
+  const st0 = GAME.start; GAME.start = function () { kitGood(); return st0.apply(this, arguments); };
+  if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => { }); } catch (e) { } }
+function boot() { kitWrap(); opts = loadLS(GAME.id + '_opts', { music: true }); prof = loadLS(GAME.id + '_prof', { name: '' }); board = loadLS(GAME.id + '_board', { list: [] }); setMusic(opts.music, true); window.addEventListener('resize', resize); resize(); showMenu(); requestAnimationFrame(frame); document.addEventListener('pointerdown', () => { if (audio()) startMusic(); }, { once: true }); }
 </script>
 <script>
 /* ===== FX: tay ảo hướng dẫn, ăn mừng khi thắng, giai điệu tiến bộ, âm thanh nền (dùng chung) ===== */
