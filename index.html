@@ -94,7 +94,7 @@
   if (A0) { const Wr = function (...a) { const c = new A0(...a); ctxs.push(c); return c; }; Wr.prototype = A0.prototype; window.AudioContext = Wr; window.webkitAudioContext = Wr; }
   document.addEventListener('visibilitychange', () => { for (const c of ctxs) { try { document.hidden ? c.suspend() : c.resume(); } catch (e) {} } });
   // độ phân giải thích ứng
-  const nat = Math.min(window.devicePixelRatio || 1, 2.5); const floorQ = Math.max(1, Math.min(nat, 1.5)); let q = nat, ups = 0;
+  const nat = Math.min(window.devicePixelRatio || 1, 2.5); const floorQ = nat; let q = nat, ups = 0;
   try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => q }); } catch (e) {}
   let last = performance.now(), acc = 0, n = 0, slow = 0, fast = 0, base = 0;
   function mon(now) {
