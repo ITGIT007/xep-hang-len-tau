@@ -298,7 +298,7 @@ function kitCap(s) { const r = kitHinted ? Math.min(s, 2) : s; if (kitHinted && 
 function kitUnlocked(st, i) { return i === 0 || st[i - 1] > 0 || st[i] > 0 || (i <= 4 && st[0] >= 3); }
 function kitGood() { missN = 0; idleT = 0; $('btnHint').classList.remove('pulse'); }
 function showHint(auto) { if (app !== 'play') return; if (!auto) kitHinted = true; kitSfx.click(); $('btnHint').classList.remove('pulse'); idleT = 0;
-  let h = GAME.hint ? GAME.hint() : GAME.tutorial ? GAME.tutorial() : null; if (typeof h === 'string') return toast('💡 ' + h, 5000);
+  let h = GAME.hint ? GAME.hint() : GAME.tutorial ? GAME.tutorial() : null; if (h === false) return; if (typeof h === 'string') return toast('💡 ' + h, 5000);
   if (h && h.length && window.FX) { FX.hand(h, { loops: 2, icon: ctlMode === 'camera' ? '☝️' : '👆' }); if (auto) toast('💡 Gợi ý nhỏ cho bé nè!', 2200); }
   else toast('💡 Bé thử quan sát kỹ lại từng chi tiết nhé!', 3000); }
 let opts = { music: true }, prof = { name: '' }, board = { list: [] };
@@ -509,7 +509,7 @@ const dims = sh => [Math.max(...sh.map(c => c[0])) + 1, Math.max(...sh.map(c => 
 function layout() {
   if (!lv) return; const top = Math.max(64 * U, hudBottom(12 * U)), land = W > H * 1.05;
   if (land) { const aw = W * 0.5, ah = H - top - 40 * U; S = Math.floor(Math.min(aw / (lv.w + 2), ah / (lv.h + 3.3), 70 * U)); OX = Math.round(W * 0.27 - lv.w * S / 2 + 20 * U); OY = Math.round(top + S * 1.2 + (lv.bal ? Math.max(S * 0.9, 34 * U) : 0)); dock = { x: W * 0.55, y: top + 10 * U, w: W * 0.43, h: H - top - 24 * U }; }
-  else { const ah = (H - top) * 0.62; S = Math.floor(Math.min((W - 40 * U) / (lv.w + 2), ah / (lv.h + 3.3), 64 * U)); OX = Math.round((W - lv.w * S) / 2); OY = Math.round(top + S * 1.2 + (lv.bal ? Math.max(S * 0.9, 30) : 0)); dock = { x: 10 * U, y: OY + (lv.h + 1.6) * S, w: W - 20 * U, h: H - OY - (lv.h + 1.6) * S - 10 * U }; }
+  else { const ah = (H - top) * 0.62; S = Math.floor(Math.min((W - 16) / (lv.w + 1.6), ah / (lv.h + 3.3), Math.max(64 * U, 48))); OX = Math.round((W - lv.w * S) / 2); OY = Math.round(top + S * 1.2 + (lv.bal ? Math.max(S * 0.9, 30) : 0)); dock = { x: 10 * U, y: OY + (lv.h + 1.6) * S, w: W - 20 * U, h: H - OY - (lv.h + 1.6) * S - 10 * U }; }
   arrangeDock();
 }
 function arrangeDock() { // xếp hàng chờ trên cầu cảng, tự thu nhỏ nếu tràn
