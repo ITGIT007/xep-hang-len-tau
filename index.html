@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="ecf3b2d5fd5e">
+<meta name="build" content="c3ea925b984c">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1f5f7a">
 <title>Xếp Hàng Lên Tàu – Cảng Biển</title>
@@ -137,11 +137,12 @@
     setTimeout(hide, 3500);
   }
   if (isHome) try { sessionStorage.setItem('apfSeen', 1); } catch (e) { }
+  if (!isHome) try { const slug = location.pathname.split('/').filter(Boolean)[0]; if (slug) { const r = JSON.parse(localStorage.getItem('apf_recent') || '[]').filter(x => x.s !== slug); r.unshift({ s: slug, t: Date.now() }); localStorage.setItem('apf_recent', JSON.stringify(r.slice(0, 10))); } } catch (e) { }
 
   /* ---- Chuyển cảnh khi đi sang trang khác trong bộ game ---- */
   const nativeVT = 'onpagereveal' in window;
   document.addEventListener('click', e => {
-    const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.target.closest('button') || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const u = new URL(a.href, location.href); if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
     if (a.classList.contains('card')) { const h = a.querySelector('.title'); try { sessionStorage.setItem('apfNext', JSON.stringify({ t: h ? h.textContent.replace(/^\S+\s/, '').trim() : '', e: h ? (h.textContent.match(/^\S+/) || [''])[0] : '' })); } catch (er) { } }
     if (nativeVT || reduce) return; e.preventDefault(); document.documentElement.classList.add('apfLeave'); setTimeout(() => { location.href = u.href; }, 180);
@@ -404,7 +405,7 @@ let KLV = 0;
 function kitStarsSync() { try { if (!KPROG) return; const p = JSON.parse(localStorage.getItem(KPROG) || '{}'), st = p.stars || {}; let got = 0; for (const k in st) got += Math.min(3, +st[k] || 0);
   const n = (card && card.querySelectorAll('.lv [data-act=lv]').length) || KLV || (typeof LEVELS !== 'undefined' && LEVELS.length) || 0; if (n) KLV = n;
   const slug = location.pathname.split('/').filter(Boolean)[0] || 'game', old = JSON.parse(localStorage.getItem('kstars_' + slug) || '{}');
-  localStorage.setItem('kstars_' + slug, JSON.stringify({ got, max: KLV || old.max || 0 })); } catch (e) { } }
+  let nx = 0; while (st[nx] > 0) nx++; localStorage.setItem('kstars_' + slug, JSON.stringify({ got, max: KLV || old.max || 0, nx })); } catch (e) { } }
 let missN = 0, idleT = 0;
 function kitMiss() { if (window.apfVibe) apfVibe([35, 45, 35]); missN++; idleT = Math.max(idleT, 20); $('btnHint').classList.add('pulse'); if (missN >= 2) { missN = 0; setTimeout(kitNudge, 700); } }
 // gợi ý tự bật chỉ chỉ hướng, không làm hộ; bấm 💡 mới hiện cách làm (và màn đó tối đa 2 sao)
