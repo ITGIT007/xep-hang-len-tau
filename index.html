@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="3cb0184b24b2">
+<meta name="build" content="481d40d2fc0e">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#4fc3e8">
 <title>Xếp Hàng Lên Tàu – Cảng Biển</title>
@@ -741,7 +741,33 @@ const sfx = {
 };
 let amb = null; function ambient() { if (!AC || amb || !ok()) return; const s0 = AC.createBufferSource(); s0.buffer = noiseBuf; s0.loop = true; const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380; const g = AC.createGain(); g.gain.value = 0.05; s0.connect(f); f.connect(g); g.connect(sfxBus); s0.start(); amb = g; }
 
+// gợi ý: giữ hàng đã xếp, tìm cách lấp kín phần còn lại mà vẫn cân; không được thì chỉ kiện đang nằm sai chỗ
+const shKey = sh => sh.map(c => c.join()).sort().join(' ');
+function solveShip(limit) {
+  const o = occupied(null), free = [...valid].map(k => k.split(',').map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0]), rest = pieces.filter(p => p.gx == null), m0 = moment(), used = new Set(), out = []; let n = 0;
+  const forms = new Map(rest.map(p => { const a = []; let s = p.shape; for (let r = 0; r < 4; r++) { if (!a.some(q => shKey(q.s) === shKey(s))) a.push({ s, r }); s = rot90(s); } return [p, a]; }));
+  const go = m => { if (++n > limit) return false; const c = free.find(([x, y]) => !o.has(key(x, y))); if (!c) return !lv.bal || Math.abs(m) <= tol;
+    for (const p of rest) { if (used.has(p)) continue; for (const { s, r } of forms.get(p)) { const top = s.reduce((a, b) => b[1] < a[1] || (b[1] === a[1] && b[0] < a[0]) ? b : a), gx = c[0] - top[0], gy = c[1] - top[1]; if (!s.every(([x, y]) => valid.has(key(gx + x, gy + y)) && !o.has(key(gx + x, gy + y)))) continue;
+        for (const [x, y] of s) o.set(key(gx + x, gy + y), p); used.add(p); out.push({ p, r, s, gx, gy }); if (go(m + p.wt * (gx + cen(s)[0] - (lv.w - 1) / 2))) return true; out.pop(); used.delete(p); for (const [x, y] of s) o.delete(key(gx + x, gy + y)); } } return false; };
+  return go(m0) ? out : null;
+}
+// kế hoạch đang theo: mặc định là lời giải gốc, đổi khi tìm được cách khác hợp với hàng đã xếp (để các gợi ý nối tiếp nhau, không đổi ý)
+let plan = null, planOf = null;
+const wish = p => plan.get(p.id) || { s: p.solShape, gx: p.sol[0], gy: p.sol[1] };
+const inSol = p => { const w = wish(p); return p.gx === w.gx && p.gy === w.gy && shKey(p.shape) === shKey(w.s); };
+function shipHint() {
+  if (won) return 'Tàu sắp ra khơi rồi!'; const at = (p, gx, gy, s) => { const m = cen(s), n = s.reduce((a, b) => Math.hypot(b[0] - m[0], b[1] - m[1]) < Math.hypot(a[0] - m[0], a[1] - m[1]) ? b : a), cx = n[0] + 0.5, cy = n[1] + 0.5; // ô gần tâm nhất: khối chữ L, chữ U có tâm nằm ngoài
+    return gx == null ? [p.x + cx * p.s, p.y + cy * p.s] : [OX + (gx + cx) * S, OY + (gy + cy) * S]; };
+  if (planOf !== startT) { planOf = startT; plan = new Map(); }
+  let put = null; const placed = pieces.filter(p => p.gx != null), all = placed.length === pieces.length;
+  if (!all) { if (!placed.every(inSol)) { const f = solveShip(9000); if (f) { plan = new Map(placed.map(p => [p.id, { s: p.shape, gx: p.gx, gy: p.gy }])); for (const q of f) plan.set(q.p.id, q); } }
+    if (placed.every(inSol)) { const p = pieces.filter(q => q.gx == null).sort((a, b) => wish(a).gy - wish(b).gy || wish(a).gx - wish(b).gx)[0], w = wish(p); let sh = p.shape, r = 0; while (r < 4 && shKey(sh) !== shKey(w.s)) { sh = rot90(sh); r++; } put = { p, r, s: sh, gx: w.gx, gy: w.gy }; } }
+  if (put) { const { p, r, s, gx, gy } = put, to = { from: () => at(p, null, null, p.shape), to: () => at(p, gx, gy, s), kind: 'drag', text: r ? '💡 Xoay xong thì kéo lên chỗ này' : `💡 Kéo kiện ${p.wt} tấn này lên đúng chỗ này` }; return r ? [{ from: () => at(p, null, null, p.shape), kind: 'tap', text: `💡 Chạm nhanh ${r} lần để xoay kiện ${p.wt} tấn này` }, to] : [to]; }
+  const bad = placed.filter(p => !inSol(p)).sort((a, b) => b.wt - a.wt)[0]; if (!bad) return [];
+  return [{ from: () => at(bad, bad.gx, bad.gy, bad.shape), to: () => [dock.x + dock.w / 2, dock.y + dock.h / 2], kind: 'drag', text: all ? '💡 Tàu còn nghiêng: nhấc kiện này xuống rồi xếp lại' : '💡 Kiện này đang chắn chỗ: nhấc xuống rồi xếp lại' }];
+}
 const GAME = {
+  hint: shipHint,
   id: 'xhlt', tempoMul: () => 1 + Math.min(0.4, Math.abs(heel) * 0.5), tutorial: () => { const p = pieces.find(q => q.gx == null); return p ? [{ from: () => [p.x + p.s * 0.5, p.y + p.s * 0.5], to: () => [OX + p.sol[0] * S + S * 0.5, OY + p.sol[1] * S + S * 0.5], kind: 'drag', text: '🏗️ Kéo container từ cầu cảng thả lên boong tàu' }, { from: () => [p.x + p.s * 0.5, p.y + p.s * 0.5], kind: 'tap', text: '🔄 Chạm nhanh vào container để xoay' }] : []; }, title: '🚢 XẾP HÀNG LÊN TÀU', hands: 1, tempo: 96, player: 'Thuyền trưởng nhí', boardTitle: 'Tổng điểm các chuyến tàu', fmt: s => s + ' điểm',
   camHint: '☝️ Ngón trỏ chỉ vào container · 🤏 chụm giữ để cẩu, mở tay để thả · chụm nhanh để xoay',
   menu() { let cur = 0; while (cur < LEVELS.length - 1 && prog.stars[cur]) cur++; GAME.sel = cur;
